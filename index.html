@@ -25,8 +25,13 @@
 
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#100e0c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
   <!-- JSON-LD Structured Data -->
   <script type="application/ld+json">
@@ -82,330 +87,674 @@
   </script>
 
   <style>
-    /* Dark theme (default) */
+    /* ============ Theme tokens ============ */
     :root {
-      --bg: #0b0f19;
-      --bg-secondary: #0f1626;
-      --text: #e8edf7;
-      --muted: #b7c0d4;
-      --line: rgba(255,255,255,.12);
-      --accent: #8fb7ff;
-      --accent2: #9ef0d2;
-      --card-bg: rgba(15,22,38,.72);
-      --max: 1000px;
-      --radius: 16px;
+      /* Warm-neutral dark base (default) */
+      --bg:        #100e0c;
+      --bg-2:      #16130f;
+      --surface:   #1b1712;
+      --surface-2: #211c15;
+      --text:      #f4f1ea;
+      --muted:     #a9a093;
+      --faint:     #756c60;
+      --line:      rgba(244, 241, 234, .09);
+      --line-2:    rgba(244, 241, 234, .14);
+      --accent:      #46a596;   /* refined muted teal, evolved from #127769 */
+      --accent-hi:   #5cc0b0;
+      --accent-soft: rgba(70, 165, 150, .14);
+      --accent-line: rgba(70, 165, 150, .34);
+      --shadow:      rgba(8, 6, 3, .55);
+      --shadow-soft: rgba(8, 6, 3, .32);
+      --grain-opacity: .045;
+
+      --max: 1200px;
+      --r-sm: 10px;
+      --r:    18px;
+      --r-lg: 26px;
+      --ease: cubic-bezier(.22, .61, .36, 1);
     }
 
-    /* Light theme */
     [data-theme="light"] {
-      --bg: #ffffff;
-      --bg-secondary: #f5f5f7;
-      --text: #1d1d1f;
-      --muted: #6e6e73;
-      --line: rgba(0,0,0,.12);
-      --accent: #007AFF;
-      --accent2: #34c759;
-      --card-bg: #ffffff;
+      --bg:        #f4f1ea;
+      --bg-2:      #efeadf;
+      --surface:   #ffffff;
+      --surface-2: #faf7f0;
+      --text:      #1c1917;
+      --muted:     #6b6459;
+      --faint:     #9a9083;
+      --line:      rgba(28, 25, 23, .10);
+      --line-2:    rgba(28, 25, 23, .16);
+      --accent:      #127769;
+      --accent-hi:   #0e5f54;
+      --accent-soft: rgba(18, 119, 105, .10);
+      --accent-line: rgba(18, 119, 105, .28);
+      --shadow:      rgba(60, 50, 38, .16);
+      --shadow-soft: rgba(60, 50, 38, .09);
+      --grain-opacity: .03;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
-      transition: background 0.3s, color 0.3s;
+      line-height: 1.6;
+      min-height: 100dvh;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+      transition: background .35s var(--ease), color .35s var(--ease);
     }
 
-    /* Gradient background for dark mode only */
+    /* Ambient radial glow — restrained, single warm-teal source, top-left */
     body::before {
       content: '';
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: radial-gradient(1200px 800px at 15% 10%, rgba(143,183,255,.18), transparent 55%),
-                  radial-gradient(900px 700px at 80% 25%, rgba(158,240,210,.14), transparent 55%);
+      inset: 0;
+      z-index: -2;
       pointer-events: none;
-      z-index: -1;
+      background:
+        radial-gradient(900px 620px at 12% -6%, rgba(70, 165, 150, .12), transparent 60%),
+        radial-gradient(760px 560px at 92% 4%, rgba(190, 150, 90, .06), transparent 62%);
+    }
+    [data-theme="light"] body::before {
+      background:
+        radial-gradient(900px 620px at 12% -6%, rgba(18, 119, 105, .08), transparent 60%),
+        radial-gradient(760px 560px at 92% 4%, rgba(180, 140, 80, .07), transparent 62%);
     }
 
-    [data-theme="light"] body::before {
-      background: none;
+    /* Fine grain / noise overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
 
-    /* Header */
-    header {
-      border-bottom: 1px solid var(--line);
-      background: rgba(15,22,38,.55);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 10;
+    :focus-visible {
+      outline: 2px solid var(--accent-hi);
+      outline-offset: 3px;
+      border-radius: 4px;
     }
 
-    [data-theme="light"] header {
-      background: rgba(255,255,255,.8);
+    ::selection { background: var(--accent-soft); color: var(--text); }
+
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* ============ Header ============ */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      backdrop-filter: blur(14px) saturate(1.2);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      border-bottom: 1px solid var(--line);
     }
 
     .nav {
       max-width: var(--max);
       margin: 0 auto;
-      padding: 14px 18px;
+      padding: 15px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 650;
-      letter-spacing: .2px;
+      gap: 11px;
       color: var(--text);
-      text-decoration: none;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -.01em;
     }
-
-    .brand:hover { text-decoration: none; opacity: 0.8; }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      box-shadow: 0 0 20px rgba(143,183,255,.35);
-      display: inline-block;
+    .brand .mark {
+      width: 26px; height: 26px;
+      border-radius: 8px;
+      display: grid; place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-line);
+      color: var(--accent-hi);
+      font-size: 13px; font-weight: 700;
     }
+    .brand:hover { opacity: .82; }
 
     .navlinks {
       display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      font-size: 14px;
       align-items: center;
+      gap: 4px;
+      font-size: 14.5px;
     }
-
-    .navlinks a { color: var(--muted); }
-    .navlinks a:hover { color: var(--text); text-decoration: none; }
+    .navlinks a {
+      color: var(--muted);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-weight: 500;
+      transition: color .2s var(--ease), background .2s var(--ease);
+    }
+    .navlinks a:hover { color: var(--text); background: var(--surface); }
+    .nav-hide { }
 
     .theme-toggle {
-      background: none;
-      border: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
       cursor: pointer;
-      font-size: 18px;
-      padding: 5px;
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      display: grid; place-items: center;
       color: var(--muted);
-      transition: color 0.2s;
+      font-size: 15px;
+      margin-left: 6px;
+      transition: color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease);
     }
+    .theme-toggle:hover { color: var(--text); border-color: var(--line-2); }
+    .theme-toggle:active { transform: scale(.94); }
 
-    .theme-toggle:hover { color: var(--text); }
-
-    /* Main Content */
-    main {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 28px 18px 60px;
-    }
-
-    /* Hero Section */
+    /* ============ Hero ============ */
     .hero {
-      text-align: center;
-      padding: 60px 0 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 48px;
+      align-items: end;
+      padding: 84px 0 66px;
     }
 
-    .hero-signature {
-      height: 60px;
-      width: auto;
-      margin-bottom: 20px;
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 26px;
     }
-
-    [data-theme="light"] .hero-signature {
-      filter: none;
+    .eyebrow .pulse {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent-hi);
+      box-shadow: 0 0 0 0 var(--accent-line);
+      animation: pulse 3s var(--ease) infinite;
+    }
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0 var(--accent-line); }
+      70%  { box-shadow: 0 0 0 8px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
     }
 
     .hero h1 {
-      font-size: clamp(32px, 5vw, 48px);
+      font-family: "Space Grotesk", sans-serif;
       font-weight: 600;
-      margin-bottom: 16px;
-      letter-spacing: -0.02em;
+      font-size: clamp(46px, 8.5vw, 104px);
+      line-height: .98;
+      letter-spacing: -.035em;
+      text-wrap: balance;
     }
+    .hero h1 .ln { display: block; }
+    .hero h1 .accent { color: var(--accent-hi); }
 
-    .hero p {
-      font-size: 18px;
+    .hero-lead {
+      max-width: 46ch;
+      margin-top: 26px;
+      font-size: clamp(16px, 1.7vw, 19px);
       color: var(--muted);
-      max-width: 600px;
-      margin: 0 auto;
+      text-wrap: pretty;
     }
 
-    /* Apps Section */
-    .apps-section {
-      margin-top: 40px;
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 34px;
     }
 
-    .section-title {
-      font-size: 24px;
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 12px;
       font-weight: 600;
-      margin-bottom: 24px;
+      font-size: 15px;
+      font-family: "Space Grotesk", sans-serif;
+      letter-spacing: -.01em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform .22s var(--ease), background .22s var(--ease), border-color .22s var(--ease);
     }
+    .btn-primary { background: var(--accent); color: #08201c; }
+    .btn-primary:hover { background: var(--accent-hi); transform: translateY(-2px); }
+    .btn-primary:active { transform: scale(.98); }
+    .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--line-2); }
+    .btn-ghost:hover { border-color: var(--accent-line); transform: translateY(-2px); }
+    .btn-ghost:active { transform: scale(.98); }
+    .btn svg { width: 15px; height: 15px; }
 
-    .apps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 18px;
-    }
-
-    /* App Cards */
-    .card {
-      background: var(--card-bg);
+    /* Hero side — signature card, overlaps grid baseline */
+    .hero-aside {
+      position: relative;
+      justify-self: end;
+      width: 100%;
+      max-width: 380px;
+      padding: 30px 28px;
+      border-radius: var(--r-lg);
+      background: linear-gradient(160deg, var(--surface) 0%, var(--bg-2) 100%);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: 0 12px 40px rgba(0,0,0,.35);
-      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 30px 70px -30px var(--shadow);
     }
-
-    [data-theme="light"] .card {
-      box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    .hero-aside .sig-label {
+      font-size: 12.5px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin-bottom: 16px;
     }
-
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    .hero-signature {
+      height: 58px;
+      width: auto;
+      max-width: 100%;
+      filter: none;
     }
-
-    [data-theme="light"] .card:hover {
-      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+    :root .hero-signature { filter: invert(1) brightness(1.9) sepia(.15); }
+    [data-theme="light"] .hero-signature { filter: none; }
+    .hero-aside .sig-meta {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 22px;
     }
-
-    .app-card-link {
-      text-decoration: none;
-      color: inherit;
+    .sig-meta .stat { display: flex; flex-direction: column; gap: 3px; }
+    .sig-meta .stat b {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -.02em;
     }
+    .sig-meta .stat span { font-size: 12.5px; color: var(--muted); }
 
-    .app-card-link:hover { text-decoration: none; }
+    /* ============ Section scaffolding ============ */
+    section { position: relative; }
 
-    .app-header {
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    .sec-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(26px, 3.4vw, 38px);
+      font-weight: 600;
+      letter-spacing: -.03em;
+      line-height: 1.05;
+    }
+    .sec-kicker {
+      font-size: 13px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--accent-hi);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 12px;
+    }
+    .sec-note { font-size: 15px; color: var(--muted); max-width: 34ch; text-wrap: pretty; }
+
+    .band-label {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 46px 0 18px;
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 12px;
+    }
+    .band-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
     }
 
-    .app-icon {
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    /* ============ App grid (bento) ============ */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
     }
 
-    .app-icon-placeholder {
-      width: 64px;
-      height: 64px;
+    .tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 22px;
+      overflow: hidden;
+      transition: transform .25s var(--ease), border-color .25s var(--ease), background .25s var(--ease);
+      color: var(--text);
+    }
+    .tile::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(360px 200px at 100% 0%, var(--accent-soft), transparent 70%);
+      opacity: 0;
+      transition: opacity .3s var(--ease);
+      pointer-events: none;
+    }
+    .tile:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent-line);
+      background: var(--surface-2);
+    }
+    .tile:hover::after { opacity: 1; }
+    .tile:active { transform: translateY(-5px) scale(.985); }
+
+    /* icon */
+    .app-icon, .app-glyph {
+      width: 56px; height: 56px;
       border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px -6px var(--shadow);
+    }
+    .app-glyph {
+      display: grid; place-items: center;
+      font-size: 26px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-line);
+    }
+
+    .tile-top {
       display: flex;
       align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 28px;
+      gap: 15px;
+    }
+    .tile-name {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
       font-weight: 600;
+      letter-spacing: -.01em;
+      line-height: 1.15;
     }
-
-    .app-info h3 {
-      font-size: 17px;
+    .tile-tag {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: block;
+    }
+    .tile-desc {
+      margin-top: 16px;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      text-wrap: pretty;
+      max-width: 60ch;
+    }
+    .tile-foot {
+      margin-top: auto;
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
       font-weight: 600;
-      margin-bottom: 2px;
+      color: var(--accent-hi);
+      font-family: "Space Grotesk", sans-serif;
     }
+    .tile-foot .arw { transition: transform .25s var(--ease); }
+    .tile:hover .tile-foot .arw { transform: translateX(4px); }
 
-    .app-info .tagline {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .app-description {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 12px;
-      line-height: 1.6;
-    }
-
-    .app-features {
+    .pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-top: 18px;
+    }
+    .pill {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
     }
 
-    .pill {
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,.04);
+    .badge {
+      position: absolute;
+      top: 18px; right: 18px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 11px;
-      color: var(--muted);
+      background: var(--accent-soft);
+      color: var(--accent-hi);
+      border: 1px solid var(--accent-line);
     }
 
-    [data-theme="light"] .pill {
-      background: var(--bg-secondary);
-    }
+    /* Featured (flagship) tiles span half-width */
+    .tile.feature { grid-column: span 3; }
+    .tile.feature .app-icon, .tile.feature .app-glyph { width: 66px; height: 66px; border-radius: 16px; }
+    .tile.feature .tile-name { font-size: 21px; }
 
-    .coming-soon {
-      display: inline-block;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: white;
-      font-size: 12px;
+    /* Compact tiles span a third */
+    .tile.compact { grid-column: span 2; }
+    .tile.compact .tile-foot { padding-top: 16px; }
+
+    /* Bundle band — full width, editorial */
+    .band {
+      grid-column: span 6;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 28px;
+      padding: 26px 30px;
+      border-radius: var(--r-lg);
+      background:
+        radial-gradient(500px 200px at 8% 0%, var(--accent-soft), transparent 70%),
+        var(--surface);
+      border: 1px solid var(--accent-line);
+      transition: transform .25s var(--ease), border-color .25s var(--ease);
+    }
+    .band:hover { transform: translateY(-3px); border-color: var(--accent-hi); }
+    .band:active { transform: translateY(-3px) scale(.992); }
+    .band .app-glyph { width: 60px; height: 60px; font-size: 26px; }
+    .band-body { min-width: 0; }
+    .band-name {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 21px;
       font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 20px;
-    }
-
-    .learn-more {
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      padding: 30px 18px;
-      text-align: center;
-      font-size: 13px;
-      margin-top: 40px;
-    }
-
-    footer a { color: var(--muted); }
-    footer a:hover { color: var(--text); }
-
-    .footer-links {
+      letter-spacing: -.01em;
       display: flex;
-      justify-content: center;
-      gap: 20px;
-      margin-bottom: 16px;
+      align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
     }
+    .band-name .tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hi);
+      border: 1px solid var(--accent-line);
+    }
+    .band-body p { margin-top: 6px; font-size: 15px; color: var(--muted); text-wrap: pretty; }
+    .band-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--accent-hi);
+      white-space: nowrap;
+    }
+    .band:hover .band-cta .arw { transform: translateX(4px); }
+    .band-cta .arw { transition: transform .25s var(--ease); }
 
-    .footer-contact {
-      margin-bottom: 12px;
+    /* ============ About band ============ */
+    .about {
+      margin-top: 96px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 40px;
+      align-items: center;
+      padding: 44px;
+      border-radius: var(--r-lg);
+      background: linear-gradient(150deg, var(--surface) 0%, var(--bg-2) 100%);
+      border: 1px solid var(--line);
+    }
+    .about img {
+      width: 112px; height: 112px;
+      border-radius: 24px;
+      object-fit: cover;
+      border: 1px solid var(--line-2);
+      box-shadow: 0 20px 50px -24px var(--shadow);
+    }
+    .about h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 600;
+      letter-spacing: -.03em;
+      line-height: 1.1;
+      margin-bottom: 14px;
+      text-wrap: balance;
+    }
+    .about p { font-size: 16px; color: var(--muted); max-width: 62ch; text-wrap: pretty; }
+    .about .about-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--accent-hi);
+    }
+    .about .about-link:hover .arw { transform: translateX(4px); }
+    .about .about-link .arw { transition: transform .25s var(--ease); }
+
+    /* ============ Footer ============ */
+    footer {
+      margin-top: 92px;
+      border-top: 1px solid var(--line);
+      padding: 48px 0 64px;
+    }
+    .foot-grid {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+    .foot-brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: -.01em;
+    }
+    .foot-brand span { color: var(--muted); font-family: "Instrument Sans", sans-serif; font-weight: 400; font-size: 14px; display: block; margin-top: 6px; }
+    .footer-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: var(--muted);
+      font-size: 14.5px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 9px;
+      transition: color .2s var(--ease), background .2s var(--ease);
+    }
+    .footer-links a:hover { color: var(--text); background: var(--surface); }
+    .foot-bottom {
+      margin-top: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--faint);
+    }
+    .foot-bottom a { color: var(--accent-hi); }
+
+    /* ============ Scroll reveal ============ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .6s var(--ease), transform .6s var(--ease);
+      will-change: opacity, transform;
+    }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* ============ Responsive ============ */
+    @media (max-width: 940px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding: 60px 0 48px;
+        align-items: start;
+      }
+      .hero-aside { justify-self: stretch; max-width: none; }
+      .tile.feature { grid-column: span 3; }
+      .tile.compact { grid-column: span 3; }
+    }
+    @media (max-width: 680px) {
+      .wrap { padding: 0 18px; }
+      .nav { padding: 13px 18px; }
+      .nav-hide { display: none; }
+      .grid { grid-template-columns: 1fr; gap: 13px; }
+      .tile.feature, .tile.compact, .band { grid-column: 1 / -1; }
+      .band {
+        grid-template-columns: 1fr;
+        text-align: left;
+        gap: 18px;
+        padding: 24px;
+      }
+      .band-cta { align-self: start; }
+      .about {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        padding: 30px 24px;
+        text-align: left;
+      }
+      .foot-bottom { justify-content: flex-start; }
     }
 
-    .footer-contact a { color: var(--accent); }
-
-    /* Mobile */
-    @media (max-width: 600px) {
-      .navlinks { gap: 10px; font-size: 13px; }
-      .apps-grid { grid-template-columns: 1fr; }
-      .hero { padding: 40px 0 30px; }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .eyebrow .pulse { animation: none; }
+      .tile, .band, .btn, .theme-toggle { transition: none; }
     }
   </style>
 </head>
@@ -413,452 +762,404 @@
 <body>
   <header>
     <div class="nav">
-      <a href="index.html" class="brand">
-        <span class="dot" aria-hidden="true"></span>
+      <a href="index.html" class="brand" aria-label="Andy Arevalo, home">
+        <span class="mark" aria-hidden="true">A</span>
         <span>Andy Arevalo</span>
       </a>
 
       <nav class="navlinks" aria-label="Primary">
-        <a href="index.html">Home</a>
         <a href="#apps">Apps</a>
-        <a href="about.html">About</a>
-        <a href="support.html">Support</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
-        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
-          <span id="theme-icon">&#9728;</span>
+        <a href="#about" class="nav-hide">About</a>
+        <a href="support.html" class="nav-hide">Support</a>
+        <a href="privacy.html" class="nav-hide">Privacy</a>
+        <a href="terms.html" class="nav-hide">Terms</a>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme">
+          <span id="theme-icon">&#9789;</span>
         </button>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- Hero -->
-    <section class="hero">
-      <img src="images/signature.png" alt="Andy Arevalo" class="hero-signature" id="hero-signature" width="191" height="60">
-      <h1>Simple. Focused. Useful.</h1>
-      <p>Clean, intuitive mobile apps designed to make everyday tasks easier. No bloat, no tracking, just tools that work.</p>
-    </section>
+    <div class="wrap">
 
-    <!-- Apps -->
-    <section class="apps-section" id="apps">
-      <h2 class="section-title">Apps</h2>
-      <div class="apps-grid">
-
-        <!-- Student Guardian -->
-        <a href="https://apps.apple.com/app/id6756404037" class="app-card-link" target="_blank" rel="noopener">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/student-guardian-80.png" alt="Student Guardian" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>Student Guardian</h3>
-                <span class="tagline">School Email Organizer</span>
-              </div>
-            </div>
-            <p class="app-description">Helps parents stay organized with their children's school communications. Connect your email, filter trusted sources, and get AI-powered summaries.</p>
-            <div class="app-features">
-              <span class="pill">Email Filtering</span>
-              <span class="pill">AI Summaries</span>
-              <span class="pill">Calendar</span>
-              <span class="pill">15 Languages</span>
-            </div>
-            <span class="learn-more">Download on App Store &#8594;</span>
+      <!-- ============ Hero ============ -->
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="pulse" aria-hidden="true"></span>Independent iOS developer</span>
+          <h1>
+            <span class="ln">Simple.</span>
+            <span class="ln">Focused.</span>
+            <span class="ln accent">Useful.</span>
+          </h1>
+          <p class="hero-lead">Clean, intuitive iOS apps that make everyday tasks easier — timers, health trackers, and honest utilities. No bloat, no tracking, just tools that work.</p>
+          <div class="hero-cta">
+            <a href="#apps" class="btn btn-primary">
+              Browse the apps
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="#about" class="btn btn-ghost">About Andy</a>
           </div>
-        </a>
+        </div>
 
-        <!-- ThermoTimer -->
-        <a href="apps/thermotimer.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/thermotimer-80.png" alt="ThermoTimer" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>ThermoTimer</h3>
-                <span class="tagline">Sauna & Cold Plunge Timer</span>
-              </div>
+        <aside class="hero-aside reveal" aria-label="Signature">
+          <p class="sig-label">Built by</p>
+          <img src="images/signature.png" alt="Andy Arevalo signature" class="hero-signature" id="hero-signature" width="191" height="58">
+          <div class="sig-meta">
+            <div class="stat">
+              <b>17</b>
+              <span>apps in the catalog</span>
             </div>
-            <p class="app-description">Guided protocols for sauna and cold plunge sessions. Track your thermal therapy with phase timing and Apple Watch support.</p>
-            <div class="app-features">
-              <span class="pill">6 Protocols</span>
-              <span class="pill">Apple Watch</span>
-              <span class="pill">Session History</span>
-              <span class="pill">3 Themes</span>
+            <div class="stat">
+              <b>iOS</b>
+              <span>iPhone, iPad &amp; Mac</span>
             </div>
-            <span class="learn-more">Learn more &#8594;</span>
           </div>
-        </a>
+        </aside>
+      </section>
 
-        <!-- OnTime Speaker Pro -->
-        <a href="apps/ontime-speaker-pro.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/ontime-speaker-pro-80.png" alt="OnTime Speaker Pro" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>OnTime Speaker Pro</h3>
-                <span class="tagline">Professional Speech Timer</span>
-              </div>
-            </div>
-            <p class="app-description">The ultimate timer for Toastmasters, debate teams, and conferences. Features the classic green-yellow-red timing system with Meeting Mode.</p>
-            <div class="app-features">
-              <span class="pill">14 Presets</span>
-              <span class="pill">Meeting Mode</span>
-              <span class="pill">Live Activities</span>
-              <span class="pill">Report Sharing</span>
-            </div>
-            <span class="learn-more">Learn more &#8594;</span>
+      <!-- ============ Apps ============ -->
+      <section class="apps-section" id="apps">
+        <div class="sec-head reveal">
+          <div>
+            <span class="sec-kicker">The catalog</span>
+            <h2 class="sec-title">Apps worth keeping<br>on your home screen</h2>
           </div>
-        </a>
+          <p class="sec-note">A growing catalog across health, timing, and everyday utility — each one privacy-first and made to do one job well.</p>
+        </div>
 
-        <!-- OnStage Timer Pro -->
-        <a href="apps/onstage-timer-pro.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/onstage-timer-pro-80.png" alt="OnStage Timer Pro" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>OnStage Timer Pro</h3>
-                <span class="tagline">Performer & Presenter Timer</span>
+        <!-- Featured flagships -->
+        <div class="band-label reveal">Featured</div>
+        <div class="grid">
+
+          <!-- OnStage Timer Pro -->
+          <a href="apps/onstage-timer-pro.html" class="tile feature reveal">
+            <div class="tile-top">
+              <img src="images/onstage-timer-pro-256.png" alt="OnStage Timer Pro app icon" class="app-icon" width="66" height="66" loading="lazy">
+              <div>
+                <div class="tile-name">OnStage Timer Pro</div>
+                <span class="tile-tag">Performer &amp; presenter timer</span>
               </div>
             </div>
-            <p class="app-description">Precision timing for performers, presenters, and event coordinators. Customizable themes and external display support.</p>
-            <div class="app-features">
-              <span class="pill">Overtime Alerts</span>
-              <span class="pill">Custom Themes</span>
-              <span class="pill">External Display</span>
-              <span class="pill">Pro Customizations</span>
+            <p class="tile-desc">Precision timing for performers, presenters, and event coordinators. Customizable themes, overtime alerts, and external display support.</p>
+            <div class="pills">
+              <span class="pill">Overtime alerts</span>
+              <span class="pill">Custom themes</span>
+              <span class="pill">External display</span>
             </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
 
-        <!-- Not Another Pass — Bundle subscription landing -->
-        <a href="apps/notanotherpass.html" class="app-card-link">
-          <div class="card" style="border: 1px solid rgba(168, 85, 247, 0.4); background: linear-gradient(180deg, rgba(168, 85, 247, 0.08) 0%, var(--card-bg, transparent) 100%);">
-            <div class="app-header">
-              <div class="app-icon-placeholder" style="background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #22d3ee 100%); color: white;">&#127919;</div>
-              <div class="app-info">
-                <h3>Not Another Pass <span style="font-size: 0.65em; padding: 2px 8px; background: rgba(168, 85, 247, 0.2); color: #a855f7; border-radius: 999px; vertical-align: middle; margin-left: 6px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700;">Coming Soon</span></h3>
-                <span class="tagline">One subscription &middot; every Not Another app</span>
+          <!-- CareLedger -->
+          <a href="apps/careledger.html" class="tile feature reveal">
+            <div class="tile-top">
+              <img src="images/careledger-256.png" alt="CareLedger app icon" class="app-icon" width="66" height="66" loading="lazy">
+              <div>
+                <div class="tile-name">CareLedger</div>
+                <span class="tile-tag">Family medication tracker</span>
               </div>
             </div>
-            <p class="app-description">$4.99/month unlocks every current and future Not Another app. 7-day free trial. Family Sharing supported.</p>
-            <div class="app-features">
-              <span class="pill">All Apps Unlocked</span>
-              <span class="pill">7-Day Free Trial</span>
-              <span class="pill">Future Apps Included</span>
-            </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
-
-        <!-- Not Another Twin Calculator -->
-        <a href="apps/twin-calculator.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <div class="app-icon-placeholder">&#128290;</div>
-              <div class="app-info">
-                <h3>Not Another Twin Calculator</h3>
-                <span class="tagline">Dual Calculator</span>
-              </div>
-            </div>
-            <p class="app-description">Two calculators, one screen. Perfect for comparing calculations, tip splitting, or unit conversions side by side.</p>
-            <div class="app-features">
-              <span class="pill">Side-by-Side</span>
-              <span class="pill">History Tracking</span>
-              <span class="pill">Clean Interface</span>
-            </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
-
-        <!-- Not Another Stage Timer -->
-        <a href="apps/stage-timer.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/not-another-stage-timer-80.png" alt="Not Another Stage Timer" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>Not Another Stage Timer</h3>
-                <span class="tagline">Simple Event Timer</span>
-              </div>
-            </div>
-            <p class="app-description">Distraction-free timing for classrooms, events, and presentations. Simple, elegant, and effective.</p>
-            <div class="app-features">
-              <span class="pill">Distraction-Free</span>
-              <span class="pill">Large Display</span>
-              <span class="pill">Easy Controls</span>
-            </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
-
-        <!-- Duse -->
-        <a href="apps/duse.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/duse-80.png" alt="Duse" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>Duse</h3>
-                <span class="tagline">Habit Tracker</span>
-              </div>
-            </div>
-            <p class="app-description">Minimalist habit tracking that helps you build consistency. Visual progress tracking without the complexity.</p>
-            <div class="app-features">
-              <span class="pill">Minimalist</span>
-              <span class="pill">Progress Visualization</span>
-              <span class="pill">Streaks</span>
-            </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
-
-        <!-- RoadWatch CA -->
-        <a href="apps/roadwatch-ca.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/roadwatch-ca-80.png" alt="RoadWatch CA" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>RoadWatch CA</h3>
-                <span class="tagline">California Traffic Cameras</span>
-              </div>
-            </div>
-            <p class="app-description">See California roads in real-time before you drive. Access 2,000+ Caltrans traffic cameras with live video and snapshots across all 12 districts.</p>
-            <div class="app-features">
-              <span class="pill">Live Video</span>
-              <span class="pill">2,000+ Cameras</span>
-              <span class="pill">Map View</span>
-              <span class="pill">Favorites</span>
-            </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
-
-        <!-- Not Another Countdown -->
-        <a href="apps/notanothercountdown.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/notanothercountdown-80.png" alt="Not Another Countdown" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>Not Another Countdown</h3>
-                <span class="tagline">Event Timer & Widgets</span>
-              </div>
-            </div>
-            <p class="app-description">Beautiful countdown timers for life's important moments. Track birthdays, vacations, weddings & more with Home Screen and Lock Screen widgets.</p>
-            <div class="app-features">
-              <span class="pill">Widgets</span>
+            <p class="tile-desc">Family medication management made simple. Track medications for yourself and loved ones, set smart reminders, and prep for visits.</p>
+            <div class="pills">
+              <span class="pill">Multi-patient</span>
+              <span class="pill">AI scanning</span>
               <span class="pill">Reminders</span>
-              <span class="pill">Recurring</span>
-              <span class="pill">50+ Icons</span>
             </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
 
-        <!-- CareLedger -->
-        <a href="apps/careledger.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/careledger-80.png" alt="CareLedger" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>CareLedger</h3>
-                <span class="tagline">Medication Tracker</span>
+          <!-- NetForge -->
+          <a href="apps/netforge.html" class="tile feature reveal">
+            <div class="tile-top">
+              <img src="images/netforge-256.png" alt="NetForge app icon" class="app-icon" width="66" height="66" loading="lazy">
+              <div>
+                <div class="tile-name">NetForge</div>
+                <span class="tile-tag">The engineer's toolkit</span>
               </div>
             </div>
-            <p class="app-description">Family medication management made simple. Track medications for yourself and loved ones, set smart reminders, and coordinate care.</p>
-            <div class="app-features">
-              <span class="pill">Multi-Patient</span>
-              <span class="pill">AI Scanning</span>
-              <span class="pill">Reminders</span>
-              <span class="pill">Visit Prep</span>
-            </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
-
-        <!-- PawLedger -->
-        <a href="apps/pawledger.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/pawledger-80.png" alt="PawLedger" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>PawLedger</h3>
-                <span class="tagline">Pet Health Tracker</span>
-              </div>
-            </div>
-            <p class="app-description">Pet health management made simple. Track medications, vaccinations, and vet visits for all your furry family members.</p>
-            <div class="app-features">
-              <span class="pill">Multi-Pet</span>
-              <span class="pill">Vaccinations</span>
-              <span class="pill">Reminders</span>
-              <span class="pill">Vet Prep</span>
-            </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
-
-        <!-- PetSitterPro -->
-        <a href="apps/petsitterpro.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/petsitterpro-80.png" alt="PetSitterPro" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>PetSitterPro</h3>
-                <span class="tagline">Pet Sitting Business</span>
-              </div>
-            </div>
-            <p class="app-description">The all-in-one app for independent pet sitters. Manage clients, track visits with GPS, create invoices, and grow your business.</p>
-            <div class="app-features">
-              <span class="pill">GPS Tracking</span>
-              <span class="pill">Invoicing</span>
-              <span class="pill">Reports</span>
-              <span class="pill">Scheduling</span>
-            </div>
-            <span class="learn-more">Learn more &#8594;</span>
-          </div>
-        </a>
-
-        <!-- Healko -->
-        <a href="apps/healko.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/healko-80.png" alt="Healko" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>Healko</h3>
-                <span class="tagline">Apple Health ↔ Home Assistant</span>
-              </div>
-            </div>
-            <p class="app-description">Privacy-first bridge between Apple Health and your smart home. Bidirectional sync, sub-30-second background latency, 9 languages.</p>
-            <div class="app-features">
-              <span class="pill">Bidirectional</span>
-              <span class="pill">38 metrics</span>
-              <span class="pill">Demo Mode</span>
-              <span class="pill">9 languages</span>
-            </div>
-            <span class="coming-soon">In Review</span>
-          </div>
-        </a>
-
-        <!-- NetForge -->
-        <a href="apps/netforge.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/netforge-80.png" alt="NetForge" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>NetForge</h3>
-                <span class="tagline">The Engineer's Toolkit</span>
-              </div>
-            </div>
-            <p class="app-description">60+ network engineering tools in one app — DNS, ping, TLS cert inspector, subnet calc, WHOIS, port scanner, recipes. iOS + Mac.</p>
-            <div class="app-features">
+            <p class="tile-desc">60+ network engineering tools in one app — DNS, ping, TLS cert inspector, subnet calc, WHOIS, port scanner, and recipes. iOS + Mac.</p>
+            <div class="pills">
               <span class="pill">60+ tools</span>
               <span class="pill">iOS + Mac</span>
-              <span class="pill">Lifetime $19.99</span>
               <span class="pill">Recipes</span>
             </div>
-          </div>
-        </a>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
 
-        <!-- Kickoff -->
-        <a href="apps/kickoff.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <img src="images/kickoff.png" alt="Kickoff" class="app-icon" width="64" height="64" loading="lazy">
-              <div class="app-info">
-                <h3>Kickoff</h3>
-                <span class="tagline">Weight Loss &amp; Fitness</span>
+          <!-- Duse -->
+          <a href="apps/duse.html" class="tile feature reveal">
+            <div class="tile-top">
+              <img src="images/duse-256.png" alt="Duse app icon" class="app-icon" width="66" height="66" loading="lazy">
+              <div>
+                <div class="tile-name">Duse</div>
+                <span class="tile-tag">Habit tracker</span>
               </div>
             </div>
-            <p class="app-description">A no-fluff weight tracker for people who actually do the work. Solo or with a team. Live Match Mode, coach reports, Apple Health sync.</p>
-            <div class="app-features">
-              <span class="pill">Solo + Team</span>
-              <span class="pill">Coach Share</span>
-              <span class="pill">Live Match</span>
-              <span class="pill">Apple Health</span>
-            </div>
-          </div>
-        </a>
-
-        <!-- Not Another Fasting Timer -->
-        <a href="apps/notanotherfastingtimer.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <div class="app-info" style="width: 100%;">
-                <h3>Not Another Fasting Timer</h3>
-                <span class="tagline">Intermittent fasting, no fluff</span>
-              </div>
-            </div>
-            <p class="app-description">16:8, 18:6, OMAD, custom. Lock-screen widget. Streaks. No accounts, no coaching, no ads.</p>
-            <div class="app-features">
-              <span class="pill">Widgets</span>
+            <p class="tile-desc">Minimalist habit tracking that helps you build consistency. Visual progress and streaks, without the complexity.</p>
+            <div class="pills">
+              <span class="pill">Minimalist</span>
+              <span class="pill">Progress</span>
               <span class="pill">Streaks</span>
-              <span class="pill">Apple Health</span>
             </div>
-            <span class="coming-soon">Coming Soon</span>
-          </div>
-        </a>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
 
-        <!-- Not Another Coloring Book -->
-        <a href="apps/notanothercoloringbook.html" class="app-card-link">
-          <div class="card">
-            <div class="app-header">
-              <div class="app-info" style="width: 100%;">
-                <h3>Not Another Coloring Book</h3>
-                <span class="tagline">Calm. Clean. Color.</span>
+          <!-- Not Another Pass — bundle band -->
+          <a href="apps/notanotherpass.html" class="band reveal" aria-label="Not Another Pass, one subscription for every Not Another app">
+            <div class="app-glyph" aria-hidden="true">&#10022;</div>
+            <div class="band-body">
+              <div class="band-name">Not Another Pass <span class="tag">Coming soon</span></div>
+              <p>$4.99/month unlocks every current and future Not Another app. 7-day free trial. Family Sharing supported.</p>
+            </div>
+            <span class="band-cta">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+        </div>
+
+        <!-- Everything else -->
+        <div class="band-label reveal">More apps</div>
+        <div class="grid">
+
+          <!-- Healko -->
+          <a href="apps/healko.html" class="tile compact reveal">
+            <span class="badge">In review</span>
+            <div class="tile-top">
+              <img src="images/healko-256.png" alt="Healko app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">Healko</div>
+                <span class="tile-tag">Apple Health &#8596; Home Assistant</span>
               </div>
             </div>
-            <p class="app-description">A digital coloring book that respects your time. Hundreds of pages, no ads, no in-app currency, Apple Pencil support on iPad.</p>
-            <div class="app-features">
-              <span class="pill">iPad + iPhone</span>
-              <span class="pill">Apple Pencil</span>
-              <span class="pill">No ads</span>
-            </div>
-            <span class="coming-soon">Coming Soon</span>
-          </div>
-        </a>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
 
-      </div>
-    </section>
+          <!-- Kickoff -->
+          <a href="apps/kickoff.html" class="tile compact reveal">
+            <div class="tile-top">
+              <img src="images/kickoff.png" alt="Kickoff app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">Kickoff</div>
+                <span class="tile-tag">Weight loss &amp; fitness</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- Student Guardian -->
+          <a href="https://apps.apple.com/app/id6756404037" class="tile compact reveal" target="_blank" rel="noopener">
+            <span class="badge">App Store</span>
+            <div class="tile-top">
+              <img src="images/student-guardian-256.png" alt="Student Guardian app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">Student Guardian</div>
+                <span class="tile-tag">School email organizer</span>
+              </div>
+            </div>
+            <span class="tile-foot">Download <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- OnTime Speaker Pro -->
+          <a href="apps/ontime-speaker-pro.html" class="tile compact reveal">
+            <div class="tile-top">
+              <img src="images/ontime-speaker-pro-256.png" alt="OnTime Speaker Pro app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">OnTime Speaker Pro</div>
+                <span class="tile-tag">Professional speech timer</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- PawLedger -->
+          <a href="apps/pawledger.html" class="tile compact reveal">
+            <div class="tile-top">
+              <img src="images/pawledger-256.png" alt="PawLedger app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">PawLedger</div>
+                <span class="tile-tag">Pet health tracker</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- PetSitterPro -->
+          <a href="apps/petsitterpro.html" class="tile compact reveal">
+            <div class="tile-top">
+              <img src="images/petsitterpro-256.png" alt="PetSitterPro app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">PetSitterPro</div>
+                <span class="tile-tag">Pet sitting business</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- RoadWatch CA -->
+          <a href="apps/roadwatch-ca.html" class="tile compact reveal">
+            <div class="tile-top">
+              <img src="images/roadwatch-ca.png" alt="RoadWatch CA app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">RoadWatch CA</div>
+                <span class="tile-tag">California traffic cameras</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- ThermoTimer -->
+          <a href="apps/thermotimer.html" class="tile compact reveal">
+            <div class="tile-top">
+              <img src="images/thermotimer-256.png" alt="ThermoTimer app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">ThermoTimer</div>
+                <span class="tile-tag">Sauna &amp; cold plunge timer</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- Not Another Countdown -->
+          <a href="apps/notanothercountdown.html" class="tile compact reveal">
+            <div class="tile-top">
+              <img src="images/notanothercountdown-80.png" alt="Not Another Countdown app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">Not Another Countdown</div>
+                <span class="tile-tag">Event timer &amp; widgets</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- Not Another Stage Timer -->
+          <a href="apps/stage-timer.html" class="tile compact reveal">
+            <div class="tile-top">
+              <img src="images/not-another-stage-timer-256.png" alt="Not Another Stage Timer app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">Not Another Stage Timer</div>
+                <span class="tile-tag">Simple event timer</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- Not Another Twin Calculator -->
+          <a href="apps/twin-calculator.html" class="tile compact reveal">
+            <div class="tile-top">
+              <div class="app-glyph" aria-hidden="true">&#128290;</div>
+              <div>
+                <div class="tile-name">Not Another Twin Calculator</div>
+                <span class="tile-tag">Dual calculator</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- Not Another Fasting Timer -->
+          <a href="apps/notanotherfastingtimer.html" class="tile compact reveal">
+            <span class="badge">Coming soon</span>
+            <div class="tile-top">
+              <img src="images/notanotherfastingtimer-80.png" alt="Not Another Fasting Timer app icon" class="app-icon" width="56" height="56" loading="lazy">
+              <div>
+                <div class="tile-name">Not Another Fasting Timer</div>
+                <span class="tile-tag">Intermittent fasting, no fluff</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+          <!-- Not Another Coloring Book -->
+          <a href="apps/notanothercoloringbook.html" class="tile compact reveal">
+            <span class="badge">Coming soon</span>
+            <div class="tile-top">
+              <div class="app-glyph" aria-hidden="true">&#127912;</div>
+              <div>
+                <div class="tile-name">Not Another Coloring Book</div>
+                <span class="tile-tag">Calm. Clean. Color.</span>
+              </div>
+            </div>
+            <span class="tile-foot">Learn more <span class="arw" aria-hidden="true">&#8594;</span></span>
+          </a>
+
+        </div>
+      </section>
+
+      <!-- ============ About ============ -->
+      <section class="about reveal" id="about">
+        <img src="images/andy-avatar-400.png" alt="Andy Arevalo" width="112" height="112" loading="lazy">
+        <div>
+          <h2>One developer, apps that respect your time and your data</h2>
+          <p>I'm Andy Arevalo, an independent iOS developer. I build focused tools for health, timing, and everyday tasks — the kind of apps that do one job well and get out of your way. No bloat, no tracking, no dark patterns. Just software I'd want on my own phone.</p>
+          <a href="about.html" class="about-link">More about Andy <span class="arw" aria-hidden="true">&#8594;</span></a>
+        </div>
+      </section>
+
+    </div>
   </main>
 
   <footer>
-    <div class="footer-links">
-      <a href="index.html">Home</a>
-      <a href="#apps">Apps</a>
-      <a href="about.html">About</a>
-      <a href="support.html">Support</a>
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          Andy Arevalo
+          <span>Simple, focused, useful iOS apps.</span>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="index.html">Home</a>
+          <a href="#apps">Apps</a>
+          <a href="about.html">About</a>
+          <a href="support.html">Support</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+        </nav>
+      </div>
+      <div class="foot-bottom">
+        <p>&copy; <span id="y"></span> Andy Arevalo. All rights reserved.</p>
+        <p>Contact: <a href="mailto:contact@andyarevalo.com">contact@andyarevalo.com</a></p>
+      </div>
     </div>
-    <p class="footer-contact">
-      Contact: <a href="mailto:contact@andyarevalo.com">contact@andyarevalo.com</a>
-    </p>
-    <p>&copy; <span id="y"></span> Andy Arevalo. All rights reserved.</p>
   </footer>
 
   <script>
-    function toggleTheme() {
-      const body = document.body;
+    // ---- Theme toggle (warm dark default) ----
+    function applyTheme(theme) {
       const icon = document.getElementById('theme-icon');
-      const signature = document.getElementById('hero-signature');
-
-      if (body.getAttribute('data-theme') === 'light') {
-        body.removeAttribute('data-theme');
-        icon.innerHTML = '&#9728;'; // sun
-        signature.src = 'images/signature.png';
-        localStorage.setItem('theme', 'dark');
+      if (theme === 'light') {
+        document.body.setAttribute('data-theme', 'light');
+        icon.innerHTML = '&#9728;';        // sun
       } else {
-        body.setAttribute('data-theme', 'light');
-        icon.innerHTML = '&#127769;'; // moon
-        signature.src = 'images/signature.png';
-        localStorage.setItem('theme', 'light');
+        document.body.removeAttribute('data-theme');
+        icon.innerHTML = '&#9789;';        // moon
       }
     }
-
-    // Load saved theme (default to dark)
-    (function() {
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'light') {
-        document.body.setAttribute('data-theme', 'light');
-        document.getElementById('theme-icon').innerHTML = '&#127769;';
-      }
+    function toggleTheme() {
+      const next = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    }
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      applyTheme(saved === 'light' ? 'light' : 'dark');
       document.getElementById('y').textContent = new Date().getFullYear();
+    })();
+
+    // ---- Scroll reveal ----
+    (function () {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const items = document.querySelectorAll('.reveal');
+      if (reduce || !('IntersectionObserver' in window)) {
+        items.forEach(el => el.classList.add('in'));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e, i) => {
+          if (e.isIntersecting) {
+            e.target.style.transitionDelay = Math.min(i * 24, 120) + 'ms';
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      items.forEach(el => io.observe(el));
     })();
   </script>
 </body>
